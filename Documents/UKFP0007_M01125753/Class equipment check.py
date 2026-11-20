@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 
 def check_text(text, field):
@@ -38,3 +38,64 @@ class Equipment:
 
     def __str__(self):
         return "[" + self._equipment_id + "] " + self.description()
+
+
+class Laptop(Equipment):
+    kind = "Laptop"
+
+    def description(self):
+        return "Laptop - " + self._name
+
+
+class ArduinoKit(Equipment):
+    kind = "ArduinoKit"
+
+    def description(self):
+        return "Arduino kit - " + self._name
+
+
+class Loan:
+
+    def __init__(self, loan_id, equipment_id, borrower, due_date, returned=False):
+        self._loan_id = loan_id
+        self._equipment_id = equipment_id
+        self._borrower = check_text(borrower, "Borrower name")
+        self._due_date = check_date(due_date)
+        self._returned = returned
+
+    def loan_id(self):
+        return self._loan_id
+
+    def equipment_id(self):
+        return self._equipment_id
+
+    def borrower(self):
+        return self._borrower
+
+    def due_date(self):
+        return self._due_date
+
+    def returned(self):
+        return self._returned
+
+    def set_due_date(self, new_date):
+        if self._returned:
+            raise ValueError("This loan is already returned.")
+        self._due_date = check_date(new_date)
+
+    def mark_returned(self):
+        if self._returned:
+            raise ValueError("This loan is already returned.")
+        self._returned = True
+
+    def is_overdue(self):
+        due = datetime.strptime(self._due_date, "%Y-%m-%d").date()
+        return not self._returned and due < date.today()
+
+    def __str__(self):
+        if self._returned:
+            status = "Returned"
+        else:
+            status = "On loan"
+        return (self._loan_id + ": " + self._equipment_id + " -> " +
+                self._borrower + ", due " + self._due_date + " (" + status + ")")
