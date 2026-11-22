@@ -99,3 +99,35 @@ class Loan:
             status = "On loan"
         return (self._loan_id + ": " + self._equipment_id + " -> " +
                 self._borrower + ", due " + self._due_date + " (" + status + ")")
+
+class Storage:
+
+    def __init__(self):
+        self.equipment = {}
+        self.loans = {}
+
+    def add_equipment(self, kind, equipment_id, name):
+        if kind == "Laptop":
+            item = Laptop(equipment_id, name)
+        elif kind == "ArduinoKit":
+            item = ArduinoKit(equipment_id, name)
+        else:
+            raise ValueError("Type must be Laptop or ArduinoKit.")
+        if item.equipment_id in self.equipment:
+            raise ValueError("That equipment ID already exists.")
+        self.equipment[item.equipment_id] = item
+        return item
+
+    def search(self, text):
+        text = check_text(text, "Search text").lower()
+        found = []
+        for item in self.equipment.values():
+            if text in item.equipment_id.lower() or text in item.name.lower():
+                found.append(item)
+        return found
+
+    def is_on_loan(self, equipment_id):
+        for loan in self.loans.values():
+            if loan.equipment_id == equipment_id and not loan.returned:
+                return True
+        return False
