@@ -1,4 +1,0 @@
-loan_id,equipment_id,borrower,due_date,returned
-L001,LAP001,Sam Example,2026-10-01,False
-L002,ARD001,Jordan Sample,2026-09-15,True
-L003,LAP002,Alex Demo,2026-12-20,False

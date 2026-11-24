@@ -1,2 +1,0 @@
-record_type,item_id,name,detail,loan_id,borrower,due_date,returned
-laptop,124,HP 10,red,,,,
