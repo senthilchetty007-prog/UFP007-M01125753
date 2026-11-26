@@ -2,13 +2,11 @@ import csv
 from datetime import date, datetime
 from pathlib import Path
 
-
 def check_text(text, field):
     text = text.strip()
     if text == "":
         raise ValueError(field + " cannot be blank.")
     return text
-
 
 def check_date(text):
     text = text.strip()
@@ -17,7 +15,6 @@ def check_date(text):
     except ValueError:
         raise ValueError("Date must be in the format YYYY-MM-DD.")
     return text
-
 
 class Equipment:
     kind = "Equipment"
@@ -52,7 +49,6 @@ class ArduinoKit(Equipment):
 
     def description(self):
         return "Arduino kit - " + self._name
-
 
 class Loan:
 
@@ -94,7 +90,6 @@ class Loan:
             status = "On loan"
         return (self._loan_id + ": " + self._equipment_id + " -> " +
                 self._borrower + ", due " + self._due_date + " (" + status + ")")
-
 
 class Storage:
 
@@ -183,3 +178,45 @@ class Storage:
 
     def overdue_loans(self):
         return [loan for loan in self.loans.values() if loan.is_overdue()]
+
+def view_equipment(store):
+    if len(store.equipment) == 0:
+        print("No equipment yet.")
+    for item in store.equipment.values():
+        if store.is_on_loan(item.equipment_id):
+            status = "ON LOAN"
+        else:
+            status = "available"
+        print(item, "-", status)
+
+def add_equipment(store):
+    kind = input("Type (Laptop or ArduinoKit): ").strip()
+    equipment_id = input("Equipment ID: ")
+    name = input("Name: ")
+    print("Added:", store.add_equipment(kind, equipment_id, name))
+
+def main():
+    store = Storage()
+    actions = {
+        "1": view_equipment,
+        "2": add_equipment,
+    }
+    while True:
+        print("\n=== Lab Equipment Loans ===")
+        print("1. View equipment")
+        print("2. Add equipment")
+        print("0. Exit")
+        choice = input("Choose an option: ").strip()
+        if choice == "0":
+            print("Goodbye.")
+            break
+        if choice not in actions:
+            print("Invalid choice. Please enter a number from 0 to 2.")
+            continue
+        try:
+            actions[choice](store)
+        except ValueError as error:
+            print("Error:", error)
+
+if __name__ == "__main__":
+    main()
